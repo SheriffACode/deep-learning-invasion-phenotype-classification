@@ -1,0 +1,9 @@
+activation,optimizer,training_loss,validation_loss,validation_accuracy
+ReLU,Adam,0.0241,0.2394,0.9413
+ReLU,Adagrad,0.089,0.1636,0.9393
+ReLU,RMSProp,0.0254,0.3209,0.9267
+Tanh,SGD,0.2161,0.1875,0.9184
+ReLU,SGD,0.2362,0.2054,0.9125
+Tanh,Adagrad,1.3892,1.343,0.7054
+Tanh,Adam,1.4092,1.452,0.0723
+Tanh,RMSProp,1.4187,1.3627,0.0604

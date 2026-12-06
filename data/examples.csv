@@ -1,0 +1,5 @@
+filename,label
+examples/compact.png,No invasion
+examples/singles.png,Single cell invasion
+examples/bulk.png,Bulk invasion
+examples/multimodal.png,Multimodal invasion

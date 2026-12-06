@@ -1,46 +1,49 @@
-# Classifying collective cancer invasion from simulated images
+# Deep Learning - Invasion Phenotype Classification
 
-Can a single image distinguish a compact tumor from one shedding individual cells or advancing in groups? I compared a small convolutional neural network with ResNet18 and ResNet34 on images generated in CompuCell3D.
+**Can a single image show whether a simulated tumor stays compact, sheds individual cells, or invades as a group?** I trained convolutional neural networks to distinguish four invasion patterns in CompuCell3D images. ResNet34 reached **96.7% validation accuracy** in the final epoch of the reported experiment.
 
-**ResNet34 reached 96.7% validation accuracy in the final epoch.** This result measures agreement with labels derived from simulation parameters. Performance on patient images remains an open question.
+Sheriff Akeeb · Mathematical Foundations of Deep Learning · Georgia State University · Spring 2025
 
-**[Explore all eight optimizer runs in the notebook](compare_optimizers.ipynb)** · The saved chart is viewable on GitHub. Run the notebook locally with Python 3 and Matplotlib.
+[Training code](implementation/DLProject2.ipynb) · [Data](data/) · [Results](results/) · [Course references](course-materials/)
 
-## What the models saw
+| Compact | Single-cell invasion | Bulk invasion | Multimodal invasion |
+| --- | --- | --- | --- |
+| ![Compact](data/examples/compact.png) | ![Single cells](data/examples/singles.png) | ![Bulk invasion](data/examples/bulk.png) | ![Multimodal](data/examples/multimodal.png) |
 
-Each image captures a simulation at 700 Monte Carlo steps. The four target classes were no invasion (compact), single-cell invasion, bulk invasion and multimodal invasion. The last class combines more than one invasion pattern.
+The four images above are original examples at 700 Monte Carlo steps. The labels describe simulated morphology. The study did not test clinical images.
 
-I resized images to 128 × 128 or 256 × 256 pixels, normalized the inputs and used inverse-frequency sampling to compensate for class imbalance. I trained the models in PyTorch and examined confusion matrices, learning curves and one-vs-rest ROC curves.
+## Why the class distribution matters
 
-## What changed with the model?
+Of 15,771 labeled images, 11,125 were multimodal and only 954 showed single-cell invasion. A classifier that always picked the largest class would already score about 70.5%. I used inverse-frequency sampling in the weighted runs and checked class-level errors with confusion matrices and one-versus-rest ROC curves.
 
-| Model | Reported validation accuracy | Observation |
-| --- | ---: | --- |
-| SimpleCNN, 128 × 128 | About 94% at peak | Many errors involved bulk and multimodal invasion. |
-| ResNet18 | Above 96% in the final epoch | Training accuracy passed 99% within ten epochs. |
-| ResNet34 | 96.7% in the final epoch | Some bulk and compact patterns remained difficult to separate. |
+![Class balance and the eight optimizer results](results/comparison.png)
 
-The baseline and residual networks use different reporting points. The table summarizes the study and does not establish a statistically significant difference between architectures.
+## From simulations to predictions
 
-## Accuracy and loss tell different stories
+1. **Build the labels.** The study covered 8,400 parameter settings. The [simulation analysis notebooks](https://github.com/SheriffACode/tumor-invasion-model/tree/main/code/analysis_2025) extract morphology and classify the endpoints. The [manifest](data/labeled_image_paths.csv) connects each image to one of the four labels.
+2. **Prepare inputs.** Resize to 128 × 128 or 256 × 256 pixels, convert to RGB and normalize. The notebook uses a stratified 70/30 image split. The held-out set was used to select models. Replicates can share parameter settings across the split.
+3. **Compare architectures.** The 128-pixel SimpleCNN peaked around 94%. ResNet18 exceeded 96% validation accuracy. ResNet34 reached 96.7% in its final epoch. These figures summarize the course report.
+4. **Inspect the trade-off.** ReLU with Adam gave the best final validation accuracy in the eight-run sweep at 94.13%. ReLU with Adagrad reached 93.93% with a lower validation loss of 0.1636. A 0.20 percentage point gap leaves little reason to choose by accuracy alone.
 
-In the SimpleCNN comparison, ReLU with Adam achieved 94.13% validation accuracy. ReLU with Adagrad came within 0.20 percentage points and had lower validation loss (0.1636 versus 0.2394). The choice of optimizer depends in part on whether the goal is to maximize correct labels or reduce the loss assigned to the predicted probabilities.
+[Inspect all eight runs](results/ranking.csv) · [Open the original ResNet34 confusion matrix](results/resnet34_confusion.png)
 
-The comparison below reproduces the values recorded in the project report.
+## Run it on GitHub
 
-| Activation | Optimizer | Training loss | Validation loss | Validation accuracy |
-| --- | --- | ---: | ---: | ---: |
-| ReLU | Adam | 0.0241 | 0.2394 | 94.13% |
-| ReLU | Adagrad | 0.0890 | 0.1636 | 93.93% |
-| ReLU | RMSProp | 0.0254 | 0.3209 | 92.67% |
-| Tanh | SGD | 0.2161 | 0.1875 | 91.84% |
-| ReLU | SGD | 0.2362 | 0.2054 | 91.25% |
-| Tanh | Adagrad | 1.3892 | 1.3430 | 70.54% |
-| Tanh | Adam | 1.4092 | 1.4520 | 7.23% |
-| Tanh | RMSProp | 1.4187 | 1.3627 | 6.04% |
+[Open Run project](https://github.com/SheriffACode/deep-learning-invasion-phenotype-classification/actions/workflows/run-project.yml) and select **Run workflow** on `main`. Open the completed run and download the results under **Artifacts**. The workflow runs the label audit, four-image gallery and optimizer comparison. It has read-only access to the repository. If you are visiting the project, fork it and run the workflow from the Actions tab of your fork.
 
-## Scope
+For a local run, use Python 3.11 in a fresh environment at the repository root.
 
-[DLProject2.ipynb](DLProject2.ipynb) contains the training and evaluation code. Run the notebook from a folder containing labeled_image_paths.csv, with one filename and label per image. The first cell lists the Python packages. The notebook saves curves, confusion matrices, ROC curves, sample predictions and checkpoints under Results/. Model selection uses the validation split. The image collection and original checkpoints stay outside Git. The table above records the historical experiment. For the cell-based modeling background, see [Collective cancer invasion in CompuCell3D](https://github.com/SheriffACode/tumor-invasion-model).
+```bash
+python -m pip install -r requirements.txt
+python run.py
+```
 
-Sheriff A. Akeeb · Georgia State University
+[run.py](run.py) writes to `outputs/`. The [saved results](results/) remain available for comparison.
+
+## Train on the full image collection
+
+Install `python -m pip install -r implementation/training-requirements.txt`. Copy the [training notebook](implementation/DLProject2.ipynb) and [label file](data/labeled_image_paths.csv) into a working directory that contains the original `scan_iteration_*` folders. Start Jupyter there. A path in the CSV should resolve to an actual image before training. The four examples alone cannot support the full split.
+
+Run the setup cell first, then the SimpleCNN, optimizer sweep and ResNet sections in order. The notebook writes its plots and model checkpoints under `Results/`. Pretrained weights may download on first use. The small GitHub workflow regenerates the study summaries without retraining a network. The [comparison notebook](implementation/compare_optimizers.ipynb) also works independently.
+
+**Source** · Sheriff Akeeb, *Classifying Collective Cancer Invasion Phenotypes from Biophysical Simulations with CNNs*, May 5, 2025. The class counts are computed from the submitted CSV, the optimizer scores come from Table 1, and the example images and confusion matrix come from the project archive.
