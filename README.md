@@ -41,6 +41,6 @@ The comparison below reproduces the values recorded in the project report.
 
 ## Scope
 
-This repository presents the reported experiments. The original training scripts, image collection and checkpoints are outside this release. For the cell-based modeling background, see [Collective cancer invasion in CompuCell3D](https://github.com/SheriffACode/tumor-invasion-model).
+[DLProject2.ipynb](DLProject2.ipynb) contains the training and evaluation code. Run the notebook from a folder containing labeled_image_paths.csv, with one filename and label per image. The first cell lists the Python packages. The notebook saves curves, confusion matrices, ROC curves, sample predictions and checkpoints under Results/. Model selection uses the validation split. The image collection and original checkpoints stay outside Git. The table above records the historical experiment. For the cell-based modeling background, see [Collective cancer invasion in CompuCell3D](https://github.com/SheriffACode/tumor-invasion-model).
 
 Sheriff A. Akeeb · Georgia State University
