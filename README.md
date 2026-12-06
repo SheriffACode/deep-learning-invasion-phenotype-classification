@@ -4,6 +4,8 @@ Can a single image distinguish a compact tumor from one shedding individual cell
 
 **ResNet34 reached 96.7% validation accuracy in the final epoch.** This result measures agreement with labels derived from simulation parameters. Performance on patient images remains an open question.
 
+**[Explore all eight optimizer runs in the notebook](compare_optimizers.ipynb)** · The saved chart is viewable on GitHub. Run the notebook locally with Python 3 and Matplotlib.
+
 ## What the models saw
 
 Each image captures a simulation at 700 Monte Carlo steps. The four target classes were no invasion (compact), single-cell invasion, bulk invasion and multimodal invasion. The last class combines more than one invasion pattern.
